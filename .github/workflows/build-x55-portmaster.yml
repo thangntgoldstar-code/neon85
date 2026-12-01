@@ -1,0 +1,91 @@
+name: Build NEON85 PortMaster (Powkiddy X55)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-x55-portmaster:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Kích hoạt QEMU ARM64 (aarch64)
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Biên dịch ARM64 (Ubuntu 22.04 - tương thích tối đa ROCKNIX X55) & Đóng gói ZIP
+        run: |
+          docker run --rm --platform linux/arm64 \
+            -v "${{ github.workspace }}:/workspace" \
+            ubuntu:22.04 \
+            bash -lc '
+              set -euo pipefail
+              export DEBIAN_FRONTEND=noninteractive
+
+              if [ -f /workspace/portmaster-x55/CMakeLists.txt ]; then
+                APP_DIR=/workspace/portmaster-x55
+              elif [ -f /workspace/CMakeLists.txt ]; then
+                APP_DIR=/workspace
+              else
+                echo "Khong tim thay CMakeLists.txt trong repo!"
+                exit 1
+              fi
+
+              cd "$APP_DIR"
+              apt-get update
+              apt-get install -y --no-install-recommends \
+                build-essential cmake pkg-config zip curl ca-certificates \
+                libsdl2-dev libfreetype-dev libgles2-mesa-dev libegl1-mesa-dev \
+                fonts-noto-core fonts-dejavu-core
+
+              mkdir -p third_party fonts
+              if [ ! -f third_party/miniaudio.h ]; then
+                curl -fsSL https://raw.githubusercontent.com/mackron/miniaudio/master/miniaudio.h -o third_party/miniaudio.h
+              fi
+
+              curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf" -o fonts/Orbitron-Variable.ttf || true
+              curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/ChakraPetch-Regular.ttf" -o fonts/ChakraPetch-Regular.ttf || true
+              curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/chakrapetch/ChakraPetch-Bold.ttf" -o fonts/ChakraPetch-Bold.ttf || true
+              curl -fsSL "https://raw.githubusercontent.com/google/fonts/main/ofl/plusjakartasans/PlusJakartaSans%5Bwght%5D.ttf" -o fonts/PlusJakartaSans-Variable.ttf || true
+
+              for f in \
+                /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf \
+                /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf \
+                /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+                /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf; do
+                [ -f "$f" ] && cp "$f" fonts/
+              done
+
+              cmake -B build-aarch64 -DX55_OPTIMIZE_RK3566=ON
+              cmake --build build-aarch64 -j$(nproc)
+              strip build-aarch64/neon85
+
+              chmod +x portmaster/package_portmaster.sh portmaster/NEON85.sh
+              ./portmaster/package_portmaster.sh
+              cp -f "$APP_DIR/NEON85_PortMaster_X55.zip" /workspace/NEON85_PortMaster_X55.zip
+            '
+
+      - name: Lưu file NEON85_PortMaster_X55.zip vào Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEON85_PortMaster_X55
+          path: NEON85_PortMaster_X55.zip
+          retention-days: 90
+
+      - name: Phát hành tự động lên mục GitHub Releases (tải 1 click)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'x55-latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'NEON85 PortMaster X55 (Bản mới nhất)' }}
+          files: NEON85_PortMaster_X55.zip
+          make_latest: true
+          generate_release_notes: true
