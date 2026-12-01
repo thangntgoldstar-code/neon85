@@ -1,0 +1,34 @@
+HƯỚNG DẪN TỰ THAY NHẠC NỀN & CHUÔNG BÁO THỨC CHO NEON85 (X55 PORTMASTER)
+=========================================================================
+
+App hỗ trợ tự động phát file âm thanh riêng (.mp3, .ogg, .wav, .flac).
+Nếu không có file rời trong thư mục này, app tự động dùng nhạc Synth mặc định.
+
+1. THƯ MỤC NHẠC NỀN: audio/music/
+Đặt file nhạc của bạn vào thư mục "music" với tên trùng mã phông nền:
+- grid.mp3       : Lưới 3D Outrun
+- warp.mp3       : Du Hành Vũ Trụ
+- wave.mp3       : Sóng Âm Synthwave
+- rain.mp3       : Mưa Neon Đêm
+- aurora.mp3     : Cực Quang Neon
+- fluid.mp3      : Sắc Màu Hòa Quyện
+- ribbon.mp3     : Dải Sóng Lưới
+- bubbles.mp3    : Bong Bóng Sắc Màu
+- matrix.mp3     : Dòng Chảy Ma Trận
+- highway.mp3    : Cao Tốc Neon 80s
+- tunnel.mp3     : Đường Hầm Hồi Ức
+- fireflies.mp3  : Đêm Đom Đóm
+- prism.mp3      : Khúc Xạ Pha Lê
+- void.mp3       : Xanh Thẳm Tĩnh Lặng
+
+(Hỗ trợ đuôi .mp3, .ogg, .wav hoặc .flac — ví dụ: grid.ogg hoặc aurora.wav)
+
+2. THƯ MỤC CHUÔNG BÁO THỨC & ĐẾM LÙI: audio/alarms/
+Đặt file chuông vào thư mục "alarms" với tên trùng mã chuông:
+- outrun.mp3     : Outrun Arpeggio
+- laser.mp3      : Arcade Pulse
+- midnight.mp3   : Midnight Pad
+- crystal.mp3    : Crystal DX Bell
+- quartz.mp3     : Quartz Retro Beep
+
+(Hỗ trợ đuôi .mp3, .ogg, .wav, .flac)
